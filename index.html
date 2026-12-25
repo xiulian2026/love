@@ -241,7 +241,7 @@
         <div id="typing-text"></div>
         <div class="btn-group" id="btn-group">
             <button id="yes-btn" onclick="sayYes()">我愿意</button>
-            <button id="no-btn" onmouseover="runAway()" ontouchstart="runAway()">再想想</button>
+            <button id="no-btn" onclick="runAway()" ontouchstart="runAway()">再想想</button>
         </div>
     </div>
 
@@ -288,13 +288,19 @@
             setTimeout(() => heart.remove(), 4000);
         }
 
+        /* ===== 再想想：满屏乱跳，不会跑出屏幕 ===== */
         function runAway() {
             const btn = document.getElementById('no-btn');
-            const x = Math.random() * (window.innerWidth - 100);
-            const y = Math.random() * (window.innerHeight - 50);
+            const w = btn.offsetWidth || 100;
+            const h = btn.offsetHeight || 50;
+            const x = 10 + Math.random() * (window.innerWidth - w - 20);
+            const y = 10 + Math.random() * (window.innerHeight - h - 20);
             btn.style.position = 'fixed';
             btn.style.left = x + 'px';
             btn.style.top = y + 'px';
+            btn.style.zIndex = '9999';
+            btn.style.transition = 'left 0.3s ease, top 0.3s ease, transform 0.3s ease';
+            btn.style.transform = 'rotate(' + (Math.random() * 40 - 20) + 'deg)';
         }
     </script>
 </body>
