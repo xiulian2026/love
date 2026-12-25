@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>写给你的一封信 ️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            font-family: "Microsoft YaHei", -apple-system, sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* 开启音乐的初始遮罩层 */
+        #start-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(253, 251, 251, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 1s ease;
+        }
+
+        #start-btn {
+            background: none;
+            border: none;
+            font-size: 60px;
+            cursor: pointer;
+            animation: pulse 1.5s infinite;
+            outline: none;
+        }
+
+        #start-screen p {
+            color: #ff4757;
+            margin-top: 20px;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* 核心内容卡片 */
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            width: 85%;
+            max-width: 500px;
+            z-index: 10;
+            position: relative;
+            opacity: 0; /* 初始隐藏，点击开始后显示 */
+            transition: opacity 1s ease;
+        }
+
+        h1 {
+            color: #ff4757;
+            font-size: 26px;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        #typing-text {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.8;
+            min-height: 150px;
+            margin-bottom: 30px;
+            text-align: left;
+            white-space: pre-wrap;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        #yes-btn {
+            background-color: #ff4757;
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+        }
+
+        #yes-btn:hover { transform: scale(1.05); }
+
+        #no-btn {
+            background-color: #f1f2f6;
+            color: #747d8c;
+        }
+
+        #success-msg {
+            display: none;
+            color: #ff4757;
+            font-size: 22px;
+            font-weight: bold;
+            animation: fadeIn 1s ease;
+            line-height: 1.5;
+        }
+
+        .heart {
+            position: absolute;
+            color: #ff4757;
+            font-size: 20px;
+            animation: floatUp linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 音乐元素：这里读取的是同目录下的 music.mp3 文件 -->
+    <audio id="bg-music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 初始点击开启屏幕 -->
+    <div id="start-screen">
+        <button id="start-btn">️</button>
+        <p>点击开启我们的专属旋律</p>
+    </div>
+
+    <div class="container" id="main-box">
+        <h1>致我最在乎的你 ️</h1>
+        <div id="typing-text"></div>
+        
+        <div class="buttons" id="btn-group">
+            <button id="yes-btn">我愿意</button>
+            <button id="no-btn">再想想</button>
+        </div>
+
+        <div id="success-msg">
+             好耶！往后余生，请多指教 ️<br>
+            <span style="font-size: 14px; color: #ff7f50; margin-top: 15px; display: inline-block;">（我就知道你舍不得拒绝我 ）</span>
+        </div>
+    </div>
+
+    <script>
+        const text = "遇见你之前，我的世界是黑白默片；遇见你之后，连晚风都变得温柔。\n\n我不知道未来会怎样，但我知道，我想把往后的每一个春夏秋冬，都写进有你的计划里。\n\n我喜欢你，不是心血来潮，而是蓄谋已久。\n\n你愿意，让我成为那个陪你一起看世界的人吗？";
+        
+        const typingContainer = document.getElementById('typing-text');
+        const btnGroup = document.getElementById('btn-group');
+        const mainBox = document.getElementById('main-box');
+        const startScreen = document.getElementById('start-screen');
+        const startBtn = document.getElementById('start-btn');
+        const bgMusic = document.getElementById('bg-music');
+        let index = 0;
+
+        // 1. 点击开启音乐与动画
+        startBtn.addEventListener('click', () => {
+            // 播放本地音乐
+            bgMusic.play();
+            // 隐藏开启屏幕，显示主卡片
+            startScreen.style.opacity = '0';
+            setTimeout(() => {
+                startScreen.style.display = 'none';
+                mainBox.style.opacity = '1';
+                typeText(); // 开始打字
+            }, 1000);
+        });
+
+        // 2. 打字机效果逻辑
+        function typeText() {
+            if (index < text.length) {
+                typingContainer.innerHTML += text.charAt(index);
+                index++;
+                setTimeout(typeText, 100); 
+            } else {
+                btnGroup.style.opacity = '1'; 
+            }
+        }
+
+        // 3. 调皮的“再想想”按钮躲避逻辑
+        const noBtn = document.getElementById('no-btn');
+        const dodge = (e) => {
+            if(e) e.preventDefault();
+            const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+            const randomX = Math.max(20, Math.random() * maxX);
+            const randomY = Math.max(20, Math.random() * maxY);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+            noBtn.style.transition = 'all 0.2s ease';
+        };
+        
+        noBtn.addEventListener('mouseenter', dodge);
+        noBtn.addEventListener('touchstart', dodge, {passive: false});
+
+        // 4. 点击“我愿意”后的满屏爱心特效
+        const yesBtn = document.getElementById('yes-btn');
+        const successMsg = document.getElementById('success-msg');
+        
+        yesBtn.addEventListener('click', () => {
+            typingContainer.style.display = 'none';
+            btnGroup.style.display = 'none';
+            successMsg.style.display = 'block';
+            setInterval(createHeart, 200);
+        });
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '️';
+            heart.classList.add('heart');
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 15 + 15 + 'px';
+            heart.style.animationDuration = Math.random() * 3 + 4 + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 7000);
+        }
+    </script>
+</body>
+</html>
