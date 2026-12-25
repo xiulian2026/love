@@ -104,7 +104,7 @@
             100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(255,71,87,0); }
         }
 
-        /* ===== 液态玻璃主卡片（放大 + 流动） ===== */
+        /* ===== 液态玻璃主卡片 ===== */
         .container {
             position: relative;
             z-index: 10;
@@ -134,7 +134,6 @@
             50%     { background-position: 100% 50%; }
         }
 
-        /* 卡片表面流光 */
         .container::before {
             content: '';
             position: absolute;
@@ -186,13 +185,14 @@
             border: none;
             border-radius: 50px;
             cursor: pointer;
-            transition: all 0.3s;
             font-weight: bold;
+            -webkit-tap-highlight-color: transparent;
         }
         #yes-btn {
             background: linear-gradient(135deg, #ff4757, #ff6b81);
             color: #fff;
             box-shadow: 0 4px 18px rgba(255,71,87,0.45);
+            transition: transform 0.3s;
         }
         #no-btn {
             background: rgba(255,255,255,0.1);
@@ -241,13 +241,14 @@
         <div id="typing-text"></div>
         <div class="btn-group" id="btn-group">
             <button id="yes-btn" onclick="sayYes()">我愿意</button>
-            <button id="no-btn" onclick="runAway()" ontouchstart="runAway()">再想想</button>
+            <button id="no-btn" onclick="runAway(event)">再想想</button>
         </div>
     </div>
 
     <script>
         const fullText = "遇见你之前，我的世界是黑白默片；遇见你之后，连晚风都变得温柔。\n\n我不知道未来会怎样，但我知道，我想把往后的每一个春夏秋冬，都写进有你的计划里。\n\n我喜欢你，不是心血来潮，而是蓄谋已久。\n\n你愿意，让我成为那个陪你一起看世界的人吗？";
         let index = 0;
+        let jumped = false;
 
         function startMusic() {
             document.getElementById('bg-music').play();
@@ -288,18 +289,35 @@
             setTimeout(() => heart.remove(), 4000);
         }
 
-        /* ===== 再想想：满屏乱跳，不会跑出屏幕 ===== */
-        function runAway() {
+        /* ===== 再想想：满屏乱跳，永不消失 ===== */
+        function runAway(e) {
+            if (e) e.preventDefault();
+
             const btn = document.getElementById('no-btn');
+
+            // 第一次跳：先把它从按钮组里摘出来，固定定位
+            if (!jumped) {
+                const rect = btn.getBoundingClientRect();
+                document.body.appendChild(btn);
+                btn.style.position = 'fixed';
+                btn.style.left = rect.left + 'px';
+                btn.style.top = rect.top + 'px';
+                btn.style.margin = '0';
+                btn.style.zIndex = '9999';
+                btn.style.transition = 'left 0.35s ease, top 0.35s ease, transform 0.35s ease';
+                jumped = true;
+            }
+
+            // 计算安全落点（四周留 12px）
             const w = btn.offsetWidth || 100;
             const h = btn.offsetHeight || 50;
-            const x = 10 + Math.random() * (window.innerWidth - w - 20);
-            const y = 10 + Math.random() * (window.innerHeight - h - 20);
-            btn.style.position = 'fixed';
-            btn.style.left = x + 'px';
-            btn.style.top = y + 'px';
-            btn.style.zIndex = '9999';
-            btn.style.transition = 'left 0.3s ease, top 0.3s ease, transform 0.3s ease';
+            const maxX = Math.max(window.innerWidth  - w - 12, 12);
+            const maxY = Math.max(window.innerHeight - h - 12, 12);
+            const x = 12 + Math.random() * (maxX - 12);
+            const y = 12 + Math.random() * (maxY - 12);
+
+            btn.style.left = Math.min(x, maxX) + 'px';
+            btn.style.top  = Math.min(y, maxY) + 'px';
             btn.style.transform = 'rotate(' + (Math.random() * 40 - 20) + 'deg)';
         }
     </script>
