@@ -192,7 +192,6 @@
             background: linear-gradient(135deg, #ff4757, #ff6b81);
             color: #fff;
             box-shadow: 0 4px 18px rgba(255,71,87,0.45);
-            transition: transform 0.3s;
         }
         #no-btn {
             background: rgba(255,255,255,0.1);
@@ -273,9 +272,16 @@
             }
         }
 
+        /* ===== 点「我愿意」：两个按钮淡出消失 + 满屏爱心 ===== */
         function sayYes() {
             document.getElementById('typing-text').innerHTML = "好耶！往后余生，请多指教 ❤️";
-            document.getElementById('btn-group').style.display = 'none';
+            const group = document.getElementById('btn-group');
+            group.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            group.style.opacity = '0';
+            group.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                group.style.display = 'none';
+            }, 600);
             setInterval(createHeart, 200);
         }
 
@@ -289,13 +295,13 @@
             setTimeout(() => heart.remove(), 4000);
         }
 
-        /* ===== 再想想：满屏乱跳，永不消失 ===== */
+        /* ===== 点「再想想」：满屏乱跳，永不消失 ===== */
         function runAway(e) {
             if (e) e.preventDefault();
 
             const btn = document.getElementById('no-btn');
 
-            // 第一次跳：先把它从按钮组里摘出来，固定定位
+            // 第一次跳：移出按钮组，改成固定定位
             if (!jumped) {
                 const rect = btn.getBoundingClientRect();
                 document.body.appendChild(btn);
